@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SynthIQ – AI Chemical Reaction Predictor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"/>
+<link rel="stylesheet" href="css/styles.css"/>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<div id="formulas-container"></div>
+<div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+<div class="hex-grid"></div>
+
+<!-- NAV -->
+<nav class="hero-nav">
+  <div class="nav-logo" id="nav-logo" style="cursor:pointer; transition:transform 0.3s; transform-origin:left center;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+    <span class="logo-icon">⚗</span><span class="logo-text">Synth<span class="logo-accent">IQ</span></span>
+  </div>
+  <div class="nav-badge">ML · RandomForest · Feature Engineering</div>
+</nav>
+
+<!-- ═══ PAGE 0: LOGIN ═══ -->
+<div class="page active" id="page-login">
+  <div class="login-wrapper">
+    <div class="login-left stagger-el d-1">
+      <div class="login-brand">
+        <span class="logo-icon">⚗</span>
+        <span class="logo-text">Synth<span class="logo-accent">IQ</span></span>
+      </div>
+      <h1 class="login-title">Access the<br><span class="gradient-text">Future of</span><br>Chemistry.</h1>
+      <p class="login-subtitle">Join thousands of researchers using AI to predict complex chemical reactions with high precision.</p>
+      
+      <div class="login-stats">
+        <div class="l-stat"><div class="l-num">80%</div><div class="l-lbl">Accuracy</div></div>
+        <div class="l-div"></div>
+        <div class="l-stat"><div class="l-num">8</div><div class="l-lbl">Parameters</div></div>
+        <div class="l-div"></div>
+        <div class="l-stat"><div class="l-num">2</div><div class="l-lbl">Domains</div></div>
+      </div>
+    </div>
+    
+    <div class="login-right stagger-el d-3">
+      <div class="login-card">
+        <div class="login-card-glow"></div>
+        <div class="section-eyebrow" style="text-align:center">Authentication</div>
+        <h2 style="text-align:center; font-family:'Rajdhani',sans-serif; font-size:28px; margin-bottom:24px;">Initialize Session</h2>
+        
+        <form id="login-form" onsubmit="event.preventDefault();">
+          <div class="form-group stagger-el d-4">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-input" placeholder="Dr. Jane Doe" required>
+          </div>
+          
+          <div class="form-group stagger-el d-5">
+            <label class="form-label">Institution / Organization</label>
+            <input type="text" class="form-input" placeholder="University of Chemistry" required>
+          </div>
+          
+          <div class="form-group stagger-el d-6">
+            <label class="form-label">Primary Role</label>
+            <div class="select-wrap">
+              <select id="role-select" required>
+                <option value="" disabled selected>— Select your role —</option>
+                <option value="highschool">High School Student</option>
+                <option value="undergrad">Undergraduate Student</option>
+                <option value="postgrad">Postgraduate Student</option>
+                <option value="researcher">Research Scholar (PhD/Postdoc)</option>
+                <option value="pi">Principal Investigator (PI)</option>
+                <option value="industry">Industry Professional / Chemist</option>
+                <option value="educator">Educator / Professor</option>
+                <option value="hobbyist">Hobbyist / Enthusiast</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+          </div>
+          
+          <button type="submit" class="btn-primary w-full stagger-el d-7" id="btn-login" style="margin-top:12px; justify-content:center; width:100%">
+            <span class="btn-bg"></span>
+            <span class="btn-content">
+              Access Laboratory <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE 1: HERO ═══ -->
+<div class="page" id="page-hero">
+  <div class="hero-main">
+    <div class="hero-left">
+      <div class="pill-badge stagger-el d-1"><span class="pulse-dot"></span>AI Chemistry Lab · Live Predictions</div>
+      <h1 class="hero-headline stagger-el d-2">
+        <span class="headline-line">Predict</span>
+        <span class="headline-line gradient-text">Chemical</span>
+        <span class="headline-line">Reactions</span>
+        <span class="headline-line gradient-text2">Instantly.</span>
+      </h1>
+      <p class="hero-desc stagger-el d-3">Harness <strong>Random Forest ML</strong> trained on real reactions — predict products, optimal ligands, solvents, temperature &amp; yield in seconds with feature-engineered intelligence.</p>
+      <div class="feat-pills stagger-el d-4">
+        <span class="feat-pill">🔗 Ligand</span>
+        <span class="feat-pill">🧪 Solvent</span>
+        <span class="feat-pill">🌡️ Temperature</span>
+        <span class="feat-pill">🔬 Pressure</span>
+        <span class="feat-pill">⚗️ pH</span>
+        <span class="feat-pill">📈 Yield</span>
+      </div>
+      <div class="cta-row stagger-el d-5">
+        <button class="btn-primary" id="btn-start">
+          <span class="btn-bg"></span>
+          <span class="btn-content"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>Start Predicting</span>
+        </button>
+        <button class="btn-secondary" id="btn-learn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          How it works
+        </button>
+      </div>
+      <div class="ticker-wrap stagger-el d-6">
+        <span class="ticker-label">LIVE:</span>
+        <div class="ticker"><div class="ticker-inner" id="ticker-inner"></div></div>
+      </div>
+    </div>
+    <div class="hero-right stagger-el d-3">
+      <div class="ring ring-1"></div><div class="ring ring-2"></div><div class="ring ring-3"></div>
+      <div class="img-card">
+        <div class="img-card-glow"></div>
+        <img src="hero-image.png" alt="AI Chemistry" id="hero-img" onerror="this.style.display='none';document.querySelector('.img-fallback').style.display='flex'"/>
+        <div class="img-fallback">⚗️</div>
+        <div class="img-overlay"></div>
+      </div>
+      <div class="atom-orbit orbit-a"><div class="atom atom-blue">H</div></div>
+      <div class="atom-orbit orbit-b"><div class="atom atom-green">C</div></div>
+      <div class="atom-orbit orbit-c"><div class="atom atom-purple">Pd</div></div>
+      <div class="atom-orbit orbit-d"><div class="atom atom-gold">N</div></div>
+      <div class="chip chip-1 stagger-el d-5"><span class="chip-icon">🧬</span><div><div class="chip-title">Organic</div><div class="chip-sub">Suzuki Coupling</div></div></div>
+      <div class="chip chip-2 stagger-el d-6"><span class="chip-icon">⚡</span><div><div class="chip-title">Inorganic</div><div class="chip-sub">Ionic Exchange</div></div></div>
+      <div class="chip chip-3 stagger-el d-7"><span class="chip-icon">📊</span><div><div class="chip-title">≥80% Accuracy</div><div class="chip-sub">Validated ML</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE 2: SELECT ═══ -->
+<div class="page" id="page-select">
+  <div class="page-header stagger-el d-1">
+    <div class="section-eyebrow">Step 1 of 2</div>
+    <h2>Select Chemistry Type</h2>
+    <p>Choose the domain that matches your reaction</p>
+  </div>
+  <div class="type-cards">
+    <div class="type-card organic stagger-el d-2" id="card-organic">
+      <div class="card-glow-border organic-glow"></div>
+      <div class="flask-icon"><svg viewBox="0 0 100 100" fill="none"><defs><linearGradient id="gO" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#059669"/></linearGradient></defs><path d="M35 15 L35 48 L12 78 Q8 88 20 88 L80 88 Q92 88 88 78 L65 48 L65 15 Z" stroke="url(#gO)" stroke-width="3" fill="rgba(16,185,129,0.08)"/><line x1="30" y1="15" x2="70" y2="15" stroke="url(#gO)" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="72" r="5" fill="rgba(16,185,129,0.4)" class="bubble"/><circle cx="57" cy="78" r="7" fill="rgba(16,185,129,0.3)" class="bubble"/><circle cx="50" cy="65" r="4" fill="rgba(16,185,129,0.5)" class="bubble"/><path d="M22 78 Q24 72 35 65 L65 65 Q76 72 78 78 Q80 86 72 86 L28 86 Q20 86 22 78Z" fill="rgba(16,185,129,0.2)"/></svg></div>
+      <h3>Organic</h3>
+      <p>Suzuki cross-coupling with aryl halides and boronic acids, catalyzed by Pd(OAc)₂</p>
+      <div class="type-tag organic-tag">Suzuki Coupling</div>
+    </div>
+    <div class="type-card inorganic stagger-el d-3" id="card-inorganic">
+      <div class="card-glow-border inorganic-glow"></div>
+      <div class="flask-icon"><svg viewBox="0 0 100 100" fill="none"><defs><linearGradient id="gI" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#5b21b6"/></linearGradient></defs><path d="M35 15 L35 48 L12 78 Q8 88 20 88 L80 88 Q92 88 88 78 L65 48 L65 15 Z" stroke="url(#gI)" stroke-width="3" fill="rgba(124,58,237,0.08)"/><line x1="30" y1="15" x2="70" y2="15" stroke="url(#gI)" stroke-width="3" stroke-linecap="round"/><polygon points="45,74 50,66 55,74" fill="rgba(124,58,237,0.5)"/><polygon points="30,80 37,68 44,80" fill="rgba(124,58,237,0.35)"/><polygon points="56,82 62,72 68,82" fill="rgba(124,58,237,0.4)"/><path d="M22 78 Q24 72 35 65 L65 65 Q76 72 78 78 Q80 86 72 86 L28 86 Q20 86 22 78Z" fill="rgba(124,58,237,0.2)"/></svg></div>
+      <h3>Inorganic</h3>
+      <p>Metal halide ionic reactions with Pt/Fe catalysts in aqueous and alcoholic media</p>
+      <div class="type-tag inorganic-tag">Ionic Exchange</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE 3: PREDICTOR ═══ -->
+<div class="page" id="page-predictor">
+  <div class="predictor-wrap">
+    <div class="predictor-header stagger-el d-1">
+      <button class="back-btn" id="btn-back">← Back</button>
+      <div>
+        <div class="section-eyebrow">Step 2 of 2</div>
+        <h2 class="predictor-title"><span id="pred-type-label">Organic</span> Reaction Predictor</h2>
+      </div>
+    </div>
+    <div class="predictor-form-card stagger-el d-2">
+      <div class="predictor-grid">
+        <div class="field-group">
+          <div class="field-label"><span class="dot dot-1"></span>Reactant 1</div>
+          <div class="select-wrap"><select id="sel-r1"><option value="">— Choose Reactant 1 —</option></select></div>
+        </div>
+        <div class="field-group">
+          <div class="field-label"><span class="dot dot-2"></span>Reactant 2</div>
+          <div class="select-wrap"><select id="sel-r2"><option value="">— Choose Reactant 2 —</option></select></div>
+        </div>
+      </div>
+      <button class="predict-btn" id="btn-predict">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        <span id="btn-predict-text">Run AI Prediction</span>
+      </button>
+    </div>
+
+    <div class="results-section" id="results-section">
+      <div class="results-header-bar">
+        <div class="results-title">🔬 Reaction Analysis Complete</div>
+        <div class="confidence-bar-wrap">
+          <span class="confidence-label">ML Confidence</span>
+          <div class="confidence-bar"><div class="confidence-fill" id="conf-fill" style="width:0%"></div></div>
+          <span class="confidence-pct" id="conf-pct">0%</span>
+        </div>
+      </div>
+      <div class="reaction-eq">
+        <span class="eq-r1" id="eq-reactants">R₁ + R₂</span>
+        <span class="eq-arrow">⟶</span>
+        <span class="eq-product" id="eq-product">Product</span>
+      </div>
+      <div class="results-grid">
+        <div class="result-card wide-card card-gold">
+          <div class="card-top-stripe gold-stripe"></div>
+          <div class="rc-icon">🧫</div>
+          <div><div class="rc-key">Product Substrate</div><div class="rc-val gold-val" id="res-product"></div></div>
+        </div>
+        <div class="result-card card-cyan"><div class="card-top-stripe cyan-stripe"></div><div class="rc-icon">🔗</div><div class="rc-key">Optimal Ligand</div><div class="rc-val mono" id="res-ligand"></div></div>
+        <div class="result-card card-purple"><div class="card-top-stripe purple-stripe"></div><div class="rc-icon">🧪</div><div class="rc-key">Solvent</div><div class="rc-val" id="res-solvent"></div></div>
+        <div class="result-card card-teal"><div class="card-top-stripe teal-stripe"></div><div class="rc-icon">🧬</div><div class="rc-key">Reagent</div><div class="rc-val mono" id="res-reagent"></div></div>
+        <div class="result-card" id="card-temp"><div class="card-top-stripe" id="temp-stripe"></div><div class="rc-icon" id="res-temp-icon">🌡️</div><div class="rc-key">Temperature</div><div class="rc-val big" id="res-temp"></div></div>
+        <div class="result-card" id="card-pressure"><div class="card-top-stripe" id="pres-stripe"></div><div class="rc-icon" id="res-pres-icon">🔵</div><div class="rc-key">Pressure</div><div class="rc-val big" id="res-pressure"></div></div>
+        <div class="result-card" id="card-ph"><div class="card-top-stripe" id="ph-stripe"></div><div class="rc-icon" id="res-ph-icon">⚗️</div><div class="rc-key">pH Nature</div><div class="rc-val big" id="res-ph"></div></div>
+        <div class="result-card card-green yield-card"><div class="card-top-stripe green-stripe"></div>
+          <div class="rc-icon">📈</div><div class="rc-key">Predicted Yield</div>
+          <div class="yield-row"><div class="yield-wrap"><span class="yield-num" id="res-yield">0</span><span class="yield-sym">%</span></div><div class="yield-bar-wrap"><div class="yield-bar"><div class="yield-fill" id="yield-fill" style="width:0%"></div></div><div class="yield-range">High Yield · Optimised Conditions</div></div></div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:24px">
+        <button class="btn-new" id="btn-new">🔄 New Prediction</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ HOW IT WORKS MODAL ═══ -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal-box">
+    <button class="modal-close" id="modal-close">✕</button>
+    <div class="modal-header">
+      <div class="modal-icon">⚗️</div>
+      <h2 class="modal-title">How SynthIQ Works</h2>
+      <p class="modal-sub">ML-powered chemistry prediction in 3 simple steps</p>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-body"><div class="step-title">Choose Your Chemistry Domain</div><div class="step-desc">Select <strong>Organic</strong> (Suzuki coupling reactions with Pd catalysis) or <strong>Inorganic</strong> (ionic metal-halide exchange reactions). Each domain has its own trained Random Forest model.</div></div></div>
+      <div class="step-connector"></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><div class="step-title">Select Your Reactants</div><div class="step-desc">Pick <strong>Reactant 1</strong> and <strong>Reactant 2</strong> from the curated dropdown lists derived directly from real experimental datasets (Organic_dataset.xlsx & inorganic_dataset.xlsx).</div></div></div>
+      <div class="step-connector"></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><div class="step-title">Get AI Predictions</div><div class="step-desc">The ML model predicts <strong>8 outputs</strong>: Product Substrate, Ligand, Solvent, Reagent, Temperature (Low/Medium/High), Pressure (Low/Medium/High), pH (Acidic/Neutral/Basic), and Yield %.</div></div></div>
+    </div>
+    <div class="modal-outputs">
+      <div class="modal-output-title">Feature-Engineered Outputs</div>
+      <div class="output-pills">
+        <span class="out-pill cyan">🔗 Ligand</span><span class="out-pill purple">🧪 Solvent</span><span class="out-pill teal">🧬 Reagent</span>
+        <span class="out-pill orange">🌡️ Temp Range</span><span class="out-pill blue">🔬 Pressure</span><span class="out-pill red-ph">⚗️ pH Nature</span>
+        <span class="out-pill green">📈 Yield %</span><span class="out-pill gold">🧫 Substrate</span>
+      </div>
+    </div>
+    <button class="modal-cta" id="modal-start">Start Predicting →</button>
+  </div>
+</div>
+
+<!-- ═══ CHATBOT ═══ -->
+<div class="chatbot-widget" id="chatbot-widget">
+  <div class="chatbot-window" id="chatbot-window">
+    <div class="chatbot-header">
+      <div class="chatbot-avatar">🤖</div>
+      <div><div class="chatbot-name">ChemBot</div><div class="chatbot-status">● Online · Chemistry AI</div></div>
+      <button class="chatbot-close-btn" id="chatbot-close">✕</button>
+    </div>
+    <div class="chatbot-messages" id="chatbot-messages">
+      <div class="chat-msg bot-msg"><div class="msg-bubble">👋 Hi! I'm <strong>ChemBot</strong>. Ask me anything about SynthIQ, chemistry reactions, or how to use this tool!</div></div>
+    </div>
+    <div class="chatbot-input-row">
+      <input id="chatbot-input" class="chatbot-input" placeholder="Ask about chemistry..." type="text"/>
+      <button class="chatbot-send" id="chatbot-send">➤</button>
+    </div>
+  </div>
+  <button class="chatbot-toggle" id="chatbot-toggle">
+    <span class="chatbot-icon">🤖</span>
+    <span class="chatbot-badge" id="chatbot-badge">1</span>
+  </button>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
