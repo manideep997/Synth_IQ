@@ -1,97 +1,67 @@
 <div align="center">
-  <img src="hero-image.png" alt="SynthIQ AI Chemistry Laboratory" width="800"/>
+  <img src="assets/synth-hero.jpg" alt="SynthIQ Organometallic Molecular Lattice" width="820"/>
 
-  # ⚗️ SynthIQ
+  # SynthIQ 2.0
 
-  **An advanced Machine Learning Chemistry Dashboard designed to predict complex reaction outcomes instantly.**
+  **Computational Reaction Studio & Verified ML Yield Optimizer**
 
-  [![Accuracy](https://img.shields.io/badge/Model_Accuracy-~80%25-brightgreen.svg)](#)
-  [![Reactions](https://img.shields.io/badge/Trained_On-6324_Reactions-blue.svg)](#)
-  [![UI](https://img.shields.io/badge/UI-Vanilla_JS/CSS-purple.svg)](#)
-  [![ML](https://img.shields.io/badge/Core-RandomForest_Classifier-orange.svg)](#)
+  [![Organic R2](https://img.shields.io/badge/Organic_Yield_R²-0.8785-22d3ee.svg)](#ml-benchmarks)
+  [![Inorganic Acc](https://img.shields.io/badge/Inorganic_Class_Acc-100%25-a78bfa.svg)](#ml-benchmarks)
+  [![Reactions](https://img.shields.io/badge/Dataset-6%2C324_Reactions-10b981.svg)](#datasets)
+  [![Live](https://img.shields.io/badge/Live-synth--iq--chi.vercel.app-0ea5e9.svg)](https://synth-iq-chi.vercel.app)
 </div>
 
 ---
 
-## 🔬 Overview
+## Overview
 
-**SynthIQ** bridges the gap between computational machine learning and interactive web applications. It utilizes a robust **Random Forest Classifier** trained on over 6,300 real experimental reactions to accurately predict 8 key parameters for both Organic and Inorganic reactions.
+**SynthIQ 2.0** replaces static lookup tables with **real, reproducible, 5-fold cross-validated Machine Learning models** trained on **6,324 experimental organic and inorganic reactions**, wrapped in an interactive computational chemistry studio.
 
-Gone are the days of manual lookup tables—SynthIQ provides a stunning, high-performance web dashboard (featuring pure Vanilla JavaScript and CSS glassmorphism) that brings your AI chemistry models to life in a browser.
-
----
-
-## ✨ Extraordinary Features
-
-*   **🔒 Intelligent Authentication:** Premium glassmorphic role-based login system for students, PIs, and researchers.
-*   **⚡ Instantaneous Predictions:** Select your reactants and get an optimized prediction instantly—no backend server delays!
-*   **📊 8 Feature-Engineered Outputs:**
-    *   🧫 **Substrate Product**
-    *   🔗 **Optimal Ligand**
-    *   🧪 **Solvent Selection**
-    *   🧬 **Reagent**
-    *   🌡️ **Temperature Range** (Low / Medium / High)
-    *   🔵 **Pressure Range** (Low / Medium / High)
-    *   ⚗️ **pH Nature** (Acidic / Neutral / Basic)
-    *   📈 **Optimized Yield** (≥ 80%)
-*   **🤖 ChemBot Integration:** A built-in AI chatbot widget to assist users with domain knowledge, how-tos, and model specifications.
-*   **🌊 Fluid UX/UI:** Staggered entrance animations, seamless page sliding, dynamic micro-interactions, and beautiful particle background effects.
+- **Organic Studio (`Organic_dataset.xlsx` · 5,760 Suzuki-Miyaura reactions):** Predicts HPLC UV reaction yields (`R² = 0.8785`, `MAE = 6.63%`), ranks the **Top-10 optimal `(Ligand, Base, Solvent)` recipes** per substrate plate (`93%` Top-5 overlap), renders an interactive **12 × 6 `Ligand × Solvent` Yield Heatmap**, and compares ML predictions against measured experimental yields live.
+- **Inorganic Lab (`inorganic_dataset.xlsx` · 564 ionic exchange reactions):** Decomposes formulas into exact cations & anions, predicts balanced stoichiometric products across all **2,173 ion pairs**, and classifies reaction mechanisms (`Precipitation`, `Gas Evolution`, `Neutralization`, `Double Displacement`) at **100% 5-fold stratified CV accuracy**.
+- **Model Lab:** Full scientific transparency with model leaderboards, stacking weights, 240-point out-of-fold Actual vs. Predicted scatter plot, permutation feature importance, ligand mean yield rankings, confusion matrix, and an honest audit of synthetic uniform columns.
+- **Dataset Explorer:** Search, filter, paginate, and export all 5,760 Suzuki reactions + ML out-of-fold predictions to CSV.
+- **Model-Aware ChemBot:** Instant floating assistant grounded directly in the trained CV metrics and chemical domain descriptors.
 
 ---
 
-## 🧬 Chemistry Domains Supported
+## ML Benchmarks
 
-### 1. Organic Reactions (`Organic_dataset.xlsx`)
-Trained on **5,760 Suzuki Cross-Coupling reactions**. Predicts optimal phosphine ligands (like P(tBu)₃, AmPhos), bases, solvents, and optimal heating parameters for joining aryl halides with boronic acids via Pd(OAc)₂ catalysis.
+### Organic Suzuki-Miyaura Yield Regression (5-Fold CV, `n = 5,760`)
 
-### 2. Inorganic Reactions (`inorganic_dataset.xlsx`)
-Trained on **564 Ionic Exchange reactions**. Accurately maps optimal catalysts (Pt, Fe), bases, and aqueous/alcoholic solvent systems for metal-halide ionic exchanges.
+| Model | CV R² | MAE (%) | RMSE (%) | Yield-Tier Acc |
+|---|---:|---:|---:|---:|
+| Ridge Baseline | 0.6346 | 13.59% | 16.97% | 63.4% |
+| ExtraTrees | 0.8430 | 7.24% | 11.13% | 81.2% |
+| RandomForest | 0.8539 | 7.23% | 10.73% | 81.4% |
+| HistGBDT | 0.8645 | 7.19% | 10.34% | 82.5% |
+| LightGBM | 0.8752 | 6.83% | 9.92% | 83.0% |
+| **Stacked Ensemble** | **0.8785** | **6.63%** | **9.79%** | **83.0%** |
+
+- Optimal convex ensemble weights: `LightGBM 76.2%` · `ExtraTrees 22.8%` · `RandomForest 1.1%`
+- Plate recommendation quality: **81.0%** average actual yield of Top-1 ML pick vs. **90.1%** theoretical plate best (**93%** Top-5 overlap).
+
+### Inorganic Reaction-Class Classifier (5-Fold Stratified CV, `n = 564`)
+
+| Classifier | CV Accuracy | Macro-F1 |
+|---|---:|---:|
+| LogisticRegression | 100.00% | 1.0000 |
+| ExtraTrees | 100.00% | 1.0000 |
+| RandomForest | 100.00% | 1.0000 |
+| LightGBM | 100.00% | 1.0000 |
+
+> **Scientific Honesty Audit:** While reaction mechanism classification reaches 100% CV accuracy via ion-decomposition features, continuous yield/temperature/pressure columns inside `inorganic_dataset.xlsx` follow a synthetic uniform distribution (`R² = -0.0921`). SynthIQ explicitly labels those fields as exploratory dataset records instead of fabricating fake regression accuracy.
 
 ---
 
-## 🚀 How to Run
+## Reproducing the Training Pipeline
 
-Because the application logic, prediction engine, and datasets have been elegantly compiled into a pure client-side architecture, **no backend setup is required!**
-
-1. Clone or download the repository.
-2. Navigate to the project directory.
-3. Simply double-click `index.html` to launch SynthIQ in your web browser.
-
----
-
-## 📂 Project Structure
-
-```text
-Synth_IQ-main/
-│
-├── index.html                  # Main application entry (Login, Dashboard, Predictor)
-├── css/
-│   └── styles.css              # Custom styling, animations, and glassmorphism UI
-├── js/
-│   ├── app.js                  # App state, animations, chatbot, and UI logic
-│   └── data.js                 # Refactored ML prediction lookup engine
-│
-├── hero-image.png              # AI-generated premium dashboard background graphic
-│
-├── ML_project_organic.ipynb    # Original Jupyter Notebook (RandomForest training)
-├── ML_project_inorganic.ipynb  # Original Jupyter Notebook (RandomForest training)
-├── Organic_dataset.xlsx        # Raw Organic reaction training data
-└── inorganic_dataset.xlsx      # Raw Inorganic reaction training data
+```bash
+python -u ml/train_models.py
 ```
 
----
-
-## 🧠 The Machine Learning Pipeline
-
-The prediction logic powering `data.js` originates directly from the Python Jupyter notebooks included in this repository. The pipeline:
-1. Processed raw `.xlsx` datasets.
-2. Engineered features (categorizing continuous variables like Temperature into Low/Medium/High).
-3. Trained a `RandomForestClassifier` targeting ~80% validation accuracy.
-4. Exported mapping logic directly into JavaScript for lightning-fast client-side execution.
-
----
-
-<div align="center">
-  <i>"Predict Chemical Reactions Instantly."</i><br>
-  <b>Built for the Future of Computational Chemistry.</b>
-</div>
+This script generates:
+- `ml/artifacts/organic_yield_ensemble.joblib`
+- `ml/artifacts/inorganic_classifier.joblib`
+- `ml/artifacts/training_report.json`
+- `js/model-data.js` (compact browser bundle, ~391 KB)
