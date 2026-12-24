@@ -1,289 +1,568 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>SynthIQ – AI Chemical Reaction Predictor</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"/>
-<link rel="stylesheet" href="css/styles.css"/>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SynthIQ — Computational Reaction Studio & ML Optimizer</title>
+  <meta name="description" content="Optimize Suzuki-Miyaura cross-coupling yields and classify inorganic ionic reactions using real 5-fold cross-validated LightGBM, RandomForest, and Stacked Ensemble ML models." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-<canvas id="bg-canvas"></canvas>
-<div id="formulas-container"></div>
-<div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
-<div class="hex-grid"></div>
+  <div class="atmo-bg" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
 
-<!-- NAV -->
-<nav class="hero-nav">
-  <div class="nav-logo" id="nav-logo" style="cursor:pointer; transition:transform 0.3s; transform-origin:left center;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
-    <span class="logo-icon">⚗</span><span class="logo-text">Synth<span class="logo-accent">IQ</span></span>
-  </div>
-  <div class="nav-badge">ML · RandomForest · Feature Engineering</div>
-</nav>
+  <!-- Sticky Topbar -->
+  <div class="topbar-wrap">
+    <header class="topbar">
+      <button type="button" class="brand" data-tab="studio">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linejoin="round">
+            <polygon points="12 2 20.66 7 20.66 17 12 22 3.34 17 3.34 7 12 2"></polygon>
+            <circle cx="12" cy="12" r="3" stroke="#34d399"></circle>
+          </svg>
+        </span>
+        <span class="brand-word">Synth<span>IQ</span></span>
+        <span class="brand-tag">IN-SILICO LAB</span>
+      </button>
 
-<!-- ═══ PAGE 0: LOGIN ═══ -->
-<div class="page active" id="page-login">
-  <div class="login-wrapper">
-    <div class="login-left stagger-el d-1">
-      <div class="login-brand">
-        <span class="logo-icon">⚗</span>
-        <span class="logo-text">Synth<span class="logo-accent">IQ</span></span>
-      </div>
-      <h1 class="login-title">Access the<br><span class="gradient-text">Future of</span><br>Chemistry.</h1>
-      <p class="login-subtitle">Join thousands of researchers using AI to predict complex chemical reactions with high precision.</p>
-      
-      <div class="login-stats">
-        <div class="l-stat"><div class="l-num">80%</div><div class="l-lbl">Accuracy</div></div>
-        <div class="l-div"></div>
-        <div class="l-stat"><div class="l-num">8</div><div class="l-lbl">Parameters</div></div>
-        <div class="l-div"></div>
-        <div class="l-stat"><div class="l-num">2</div><div class="l-lbl">Domains</div></div>
+      <nav class="nav-tabs" aria-label="Workspace views">
+        <button type="button" class="nav-tab active" data-tab="studio">Organic Studio</button>
+        <button type="button" class="nav-tab" data-tab="inorganic">Inorganic Lab</button>
+        <button type="button" class="nav-tab" data-tab="models">Model Lab</button>
+        <button type="button" class="nav-tab" data-tab="explorer">Dataset Explorer</button>
+      </nav>
+
+      <button type="button" class="btn-ghost btn-sm" id="btn-profile">
+        <span id="profile-label">Researcher</span>
+      </button>
+    </header>
+
+    <div class="shell" style="padding:0;">
+      <div class="mobile-tabs">
+        <button type="button" class="nav-tab active" data-tab="studio" style="border:1px solid rgba(255,255,255,0.08)">Organic Studio</button>
+        <button type="button" class="nav-tab" data-tab="inorganic" style="border:1px solid rgba(255,255,255,0.08)">Inorganic Lab</button>
+        <button type="button" class="nav-tab" data-tab="models" style="border:1px solid rgba(255,255,255,0.08)">Model Lab</button>
+        <button type="button" class="nav-tab" data-tab="explorer" style="border:1px solid rgba(255,255,255,0.08)">Dataset Explorer</button>
       </div>
     </div>
-    
-    <div class="login-right stagger-el d-3">
-      <div class="login-card">
-        <div class="login-card-glow"></div>
-        <div class="section-eyebrow" style="text-align:center">Authentication</div>
-        <h2 style="text-align:center; font-family:'Rajdhani',sans-serif; font-size:28px; margin-bottom:24px;">Initialize Session</h2>
-        
-        <form id="login-form" onsubmit="event.preventDefault();">
-          <div class="form-group stagger-el d-4">
-            <label class="form-label">Full Name</label>
-            <input type="text" class="form-input" placeholder="Dr. Jane Doe" required>
+  </div>
+
+  <main class="shell">
+    <!-- Hero Banner -->
+    <section class="hero">
+      <img src="assets/synth-hero.jpg" alt="Organometallic palladium molecular lattice visualization" />
+      <div class="hero-scrim"></div>
+      <div class="hero-inner">
+        <div>
+          <div class="eyebrow">
+            <span class="pulse-dot"></span>
+            <span id="hero-eyebrow">5-Fold Cross-Validated Ensemble · Zero Synthetic Stubs</span>
           </div>
-          
-          <div class="form-group stagger-el d-5">
-            <label class="form-label">Institution / Organization</label>
-            <input type="text" class="form-input" placeholder="University of Chemistry" required>
+          <h1 class="hero-title">
+            Optimize chemical reactions with <em>verified ML.</em>
+          </h1>
+          <p class="hero-sub">
+            Real Stacked Ensemble models (LightGBM + RandomForest + HistGBDT + ExtraTrees + Ridge) trained on <strong>5,760 experimental Suzuki-Miyaura couplings</strong> and a chemical ion-decomposition classifier across <strong>564 inorganic reactions</strong>.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn-primary" id="hero-opt-btn">Auto-Optimize Best Recipe</button>
+            <button type="button" class="btn-ghost" data-tab="models">Inspect CV Benchmarks →</button>
           </div>
-          
-          <div class="form-group stagger-el d-6">
-            <label class="form-label">Primary Role</label>
-            <div class="select-wrap">
-              <select id="role-select" required>
-                <option value="" disabled selected>— Select your role —</option>
-                <option value="highschool">High School Student</option>
-                <option value="undergrad">Undergraduate Student</option>
-                <option value="postgrad">Postgraduate Student</option>
-                <option value="researcher">Research Scholar (PhD/Postdoc)</option>
-                <option value="pi">Principal Investigator (PI)</option>
-                <option value="industry">Industry Professional / Chemist</option>
-                <option value="educator">Educator / Professor</option>
-                <option value="hobbyist">Hobbyist / Enthusiast</option>
-                <option value="other">Other</option>
-              </select>
+        </div>
+
+        <div class="hero-metrics">
+          <div class="t-card">
+            <div>
+              <div class="t-lbl">Organic Yield Ensemble</div>
+              <div class="t-val mono" id="hero-r2">R² —</div>
+            </div>
+            <span class="pill pill-cyan mono" id="hero-mae">MAE —</span>
+          </div>
+          <div class="t-card">
+            <div>
+              <div class="t-lbl">Inorganic Class Accuracy</div>
+              <div class="t-val mono" id="hero-inorg-acc">—%</div>
+            </div>
+            <span class="pill pill-violet mono" id="hero-inorg-f1">F1 —</span>
+          </div>
+          <div class="t-card">
+            <div>
+              <div class="t-lbl">Experimental Reactions</div>
+              <div class="t-val mono" id="hero-total-rxn">6,324</div>
+            </div>
+            <span class="pill pill-emerald">Top-5 Hit: <span id="hero-top5" class="mono">—%</span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ VIEW 1: ORGANIC SUZUKI STUDIO ═══ -->
+    <section class="view active" id="view-studio">
+      <!-- Domain Quick-Switch Cards -->
+      <div class="domain-pair">
+        <div class="photo-card selected" data-tab="studio">
+          <img src="assets/organic-catalysis.jpg" alt="Borosilicate flasks in dark research laboratory" />
+          <div class="scrim"></div>
+          <div class="inner">
+            <span class="pill pill-emerald" style="margin-bottom:8px;">ACTIVE · 5,760 REACTIONS</span>
+            <h2 style="font-size:1.25rem;font-weight:700;">Suzuki-Miyaura Cross-Coupling</h2>
+            <p style="font-size:0.82rem;color:#c2d2e4;margin-top:3px;">15 substrate plates × 384 (Ligand · Base · Solvent) screens · Pd(OAc)₂ catalysis</p>
+          </div>
+        </div>
+        <div class="photo-card" data-tab="inorganic">
+          <img src="assets/inorganic-crystals.jpg" alt="Cubic halide crystals on dark volcanic stone" />
+          <div class="scrim"></div>
+          <div class="inner">
+            <span class="pill pill-violet" style="margin-bottom:8px;">SWITCH · 564 REACTIONS</span>
+            <h2 style="font-size:1.25rem;font-weight:700;">Inorganic Ionic Exchange Lab</h2>
+            <p style="font-size:0.82rem;color:#c2d2e4;margin-top:3px;">Ion decomposition · balanced products · reaction class ML classifier</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="studio-grid">
+        <!-- Left Controls + Top-10 Ranked Recipes -->
+        <div style="display:flex;flex-direction:column;gap:20px;min-width:0;">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Reaction Configuration</h2>
+                <p class="card-sub">Select a chemically valid coupling pair and explore conditions</p>
+              </div>
+              <button type="button" class="btn-primary btn-sm" id="btn-auto-opt">⚡ Auto-Optimize</button>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+              <div>
+                <label class="field-lbl" for="org-r1">Reactant 1 (Quinoline Core)</label>
+                <select id="org-r1" class="input"></select>
+                <div id="org-r1-meta" style="font-size:0.72rem;color:var(--text-sec);margin-top:5px;"></div>
+              </div>
+              <div>
+                <label class="field-lbl" for="org-r2">Reactant 2 (Coupling Partner)</label>
+                <select id="org-r2" class="input"></select>
+                <div id="org-r2-meta" style="font-size:0.72rem;color:var(--text-sec);margin-top:5px;"></div>
+              </div>
+            </div>
+
+            <div class="cond-grid">
+              <div>
+                <label class="field-lbl" for="org-lig">Ligand</label>
+                <select id="org-lig" class="input"></select>
+              </div>
+              <div>
+                <label class="field-lbl" for="org-reg">Reagent / Base</label>
+                <select id="org-reg" class="input"></select>
+              </div>
+              <div>
+                <label class="field-lbl" for="org-sol">Solvent</label>
+                <select id="org-sol" class="input"></select>
+              </div>
             </div>
           </div>
-          
-          <button type="submit" class="btn-primary w-full stagger-el d-7" id="btn-login" style="margin-top:12px; justify-content:center; width:100%">
-            <span class="btn-bg"></span>
-            <span class="btn-content">
-              Access Laboratory <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-            </span>
-          </button>
-        </form>
-      </div>
-    </div>
-  </div>
-</div>
 
-<!-- ═══ PAGE 1: HERO ═══ -->
-<div class="page" id="page-hero">
-  <div class="hero-main">
-    <div class="hero-left">
-      <div class="pill-badge stagger-el d-1"><span class="pulse-dot"></span>AI Chemistry Lab · Live Predictions</div>
-      <h1 class="hero-headline stagger-el d-2">
-        <span class="headline-line">Predict</span>
-        <span class="headline-line gradient-text">Chemical</span>
-        <span class="headline-line">Reactions</span>
-        <span class="headline-line gradient-text2">Instantly.</span>
-      </h1>
-      <p class="hero-desc stagger-el d-3">Harness <strong>Random Forest ML</strong> trained on real reactions — predict products, optimal ligands, solvents, temperature &amp; yield in seconds with feature-engineered intelligence.</p>
-      <div class="feat-pills stagger-el d-4">
-        <span class="feat-pill">🔗 Ligand</span>
-        <span class="feat-pill">🧪 Solvent</span>
-        <span class="feat-pill">🌡️ Temperature</span>
-        <span class="feat-pill">🔬 Pressure</span>
-        <span class="feat-pill">⚗️ pH</span>
-        <span class="feat-pill">📈 Yield</span>
-      </div>
-      <div class="cta-row stagger-el d-5">
-        <button class="btn-primary" id="btn-start">
-          <span class="btn-bg"></span>
-          <span class="btn-content"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>Start Predicting</span>
-        </button>
-        <button class="btn-secondary" id="btn-learn">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-          How it works
-        </button>
-      </div>
-      <div class="ticker-wrap stagger-el d-6">
-        <span class="ticker-label">LIVE:</span>
-        <div class="ticker"><div class="ticker-inner" id="ticker-inner"></div></div>
-      </div>
-    </div>
-    <div class="hero-right stagger-el d-3">
-      <div class="ring ring-1"></div><div class="ring ring-2"></div><div class="ring ring-3"></div>
-      <div class="img-card">
-        <div class="img-card-glow"></div>
-        <img src="hero-image.png" alt="AI Chemistry" id="hero-img" onerror="this.style.display='none';document.querySelector('.img-fallback').style.display='flex'"/>
-        <div class="img-fallback">⚗️</div>
-        <div class="img-overlay"></div>
-      </div>
-      <div class="atom-orbit orbit-a"><div class="atom atom-blue">H</div></div>
-      <div class="atom-orbit orbit-b"><div class="atom atom-green">C</div></div>
-      <div class="atom-orbit orbit-c"><div class="atom atom-purple">Pd</div></div>
-      <div class="atom-orbit orbit-d"><div class="atom atom-gold">N</div></div>
-      <div class="chip chip-1 stagger-el d-5"><span class="chip-icon">🧬</span><div><div class="chip-title">Organic</div><div class="chip-sub">Suzuki Coupling</div></div></div>
-      <div class="chip chip-2 stagger-el d-6"><span class="chip-icon">⚡</span><div><div class="chip-title">Inorganic</div><div class="chip-sub">Ionic Exchange</div></div></div>
-      <div class="chip chip-3 stagger-el d-7"><span class="chip-icon">📊</span><div><div class="chip-title">≥80% Accuracy</div><div class="chip-sub">Validated ML</div></div></div>
-    </div>
-  </div>
-</div>
-
-<!-- ═══ PAGE 2: SELECT ═══ -->
-<div class="page" id="page-select">
-  <div class="page-header stagger-el d-1">
-    <div class="section-eyebrow">Step 1 of 2</div>
-    <h2>Select Chemistry Type</h2>
-    <p>Choose the domain that matches your reaction</p>
-  </div>
-  <div class="type-cards">
-    <div class="type-card organic stagger-el d-2" id="card-organic">
-      <div class="card-glow-border organic-glow"></div>
-      <div class="flask-icon"><svg viewBox="0 0 100 100" fill="none"><defs><linearGradient id="gO" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#059669"/></linearGradient></defs><path d="M35 15 L35 48 L12 78 Q8 88 20 88 L80 88 Q92 88 88 78 L65 48 L65 15 Z" stroke="url(#gO)" stroke-width="3" fill="rgba(16,185,129,0.08)"/><line x1="30" y1="15" x2="70" y2="15" stroke="url(#gO)" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="72" r="5" fill="rgba(16,185,129,0.4)" class="bubble"/><circle cx="57" cy="78" r="7" fill="rgba(16,185,129,0.3)" class="bubble"/><circle cx="50" cy="65" r="4" fill="rgba(16,185,129,0.5)" class="bubble"/><path d="M22 78 Q24 72 35 65 L65 65 Q76 72 78 78 Q80 86 72 86 L28 86 Q20 86 22 78Z" fill="rgba(16,185,129,0.2)"/></svg></div>
-      <h3>Organic</h3>
-      <p>Suzuki cross-coupling with aryl halides and boronic acids, catalyzed by Pd(OAc)₂</p>
-      <div class="type-tag organic-tag">Suzuki Coupling</div>
-    </div>
-    <div class="type-card inorganic stagger-el d-3" id="card-inorganic">
-      <div class="card-glow-border inorganic-glow"></div>
-      <div class="flask-icon"><svg viewBox="0 0 100 100" fill="none"><defs><linearGradient id="gI" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#5b21b6"/></linearGradient></defs><path d="M35 15 L35 48 L12 78 Q8 88 20 88 L80 88 Q92 88 88 78 L65 48 L65 15 Z" stroke="url(#gI)" stroke-width="3" fill="rgba(124,58,237,0.08)"/><line x1="30" y1="15" x2="70" y2="15" stroke="url(#gI)" stroke-width="3" stroke-linecap="round"/><polygon points="45,74 50,66 55,74" fill="rgba(124,58,237,0.5)"/><polygon points="30,80 37,68 44,80" fill="rgba(124,58,237,0.35)"/><polygon points="56,82 62,72 68,82" fill="rgba(124,58,237,0.4)"/><path d="M22 78 Q24 72 35 65 L65 65 Q76 72 78 78 Q80 86 72 86 L28 86 Q20 86 22 78Z" fill="rgba(124,58,237,0.2)"/></svg></div>
-      <h3>Inorganic</h3>
-      <p>Metal halide ionic reactions with Pt/Fe catalysts in aqueous and alcoholic media</p>
-      <div class="type-tag inorganic-tag">Ionic Exchange</div>
-    </div>
-  </div>
-</div>
-
-<!-- ═══ PAGE 3: PREDICTOR ═══ -->
-<div class="page" id="page-predictor">
-  <div class="predictor-wrap">
-    <div class="predictor-header stagger-el d-1">
-      <button class="back-btn" id="btn-back">← Back</button>
-      <div>
-        <div class="section-eyebrow">Step 2 of 2</div>
-        <h2 class="predictor-title"><span id="pred-type-label">Organic</span> Reaction Predictor</h2>
-      </div>
-    </div>
-    <div class="predictor-form-card stagger-el d-2">
-      <div class="predictor-grid">
-        <div class="field-group">
-          <div class="field-label"><span class="dot dot-1"></span>Reactant 1</div>
-          <div class="select-wrap"><select id="sel-r1"><option value="">— Choose Reactant 1 —</option></select></div>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Top-10 Optimal Recipes</h3>
+                <p class="card-sub">Ranked by out-of-fold ML Stacked Ensemble predicted yield</p>
+              </div>
+              <button type="button" class="btn-ghost btn-sm" id="btn-export-top10">Export CSV</button>
+            </div>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Ligand</th>
+                    <th>Base</th>
+                    <th>Solvent</th>
+                    <th>ML Pred</th>
+                    <th>Actual</th>
+                  </tr>
+                </thead>
+                <tbody id="top10-body"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
-        <div class="field-group">
-          <div class="field-label"><span class="dot dot-2"></span>Reactant 2</div>
-          <div class="select-wrap"><select id="sel-r2"><option value="">— Choose Reactant 2 —</option></select></div>
+
+        <!-- Right Live Prediction Readout + Heatmap -->
+        <div style="display:flex;flex-direction:column;gap:20px;min-width:0;">
+          <div class="card" style="border-color:rgba(34,211,238,0.24);">
+            <div class="card-head" style="margin-bottom:14px;">
+              <div>
+                <h3 class="card-title">Live Prediction Readout</h3>
+                <p class="card-sub">Out-of-fold ML estimate compared directly to real HPLC UV measurement</p>
+              </div>
+              <span class="pill pill-cyan" id="org-tier-pill">—</span>
+            </div>
+
+            <div class="rxn-eq" id="org-eq"></div>
+
+            <div class="yield-hero">
+              <div>
+                <div class="t-lbl">ML Predicted Yield</div>
+                <div class="yield-big mono" id="org-pred-yield">—%</div>
+                <div style="font-size:0.75rem;color:var(--text-sec);margin-top:4px;">
+                  Ensemble spread: <span class="mono" id="org-unc">±—%</span>
+                </div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:0.78rem;">
+                  <span style="color:var(--text-sec);">Predicted vs Experimental HPLC UV</span>
+                  <span class="mono" id="org-actual-badge" style="color:#6ee7b7;font-weight:600;">Actual: —%</span>
+                </div>
+                <div class="yield-track">
+                  <div class="yield-fill" id="org-yield-fill" style="width:0%;background:linear-gradient(90deg,#22d3ee,#10b981);"></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:0.73rem;color:var(--text-muted);margin-top:7px;">
+                  <span id="org-err-note">Abs Error: —</span>
+                  <span id="org-plate-best">Plate Best: —%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="param-grid" id="org-param-grid"></div>
+          </div>
+
+          <!-- Interactive 12x4/6 Heatmap -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Ligand × Solvent Yield Surface</h3>
+                <p class="card-sub" id="hm-subtitle">Click any cell to load that exact reaction condition</p>
+              </div>
+              <div class="seg" id="hm-mode">
+                <button type="button" class="active" data-mode="pred">ML Pred</button>
+                <button type="button" data-mode="actual">Actual</button>
+                <button type="button" data-mode="err">Residual</button>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+              <span class="field-lbl" style="margin:0;">Base Filter:</span>
+              <select id="hm-base-filter" class="input" style="height:34px;width:190px;font-size:0.8rem;"></select>
+              <span style="font-size:0.72rem;color:var(--text-muted);">Dark slate = low yield · Teal / Bright cyan = high yield</span>
+            </div>
+            <div class="heatmap-scroll">
+              <table class="hm-table" id="hm-table"></table>
+            </div>
+          </div>
         </div>
       </div>
-      <button class="predict-btn" id="btn-predict">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-        <span id="btn-predict-text">Run AI Prediction</span>
-      </button>
-    </div>
+    </section>
 
-    <div class="results-section" id="results-section">
-      <div class="results-header-bar">
-        <div class="results-title">🔬 Reaction Analysis Complete</div>
-        <div class="confidence-bar-wrap">
-          <span class="confidence-label">ML Confidence</span>
-          <div class="confidence-bar"><div class="confidence-fill" id="conf-fill" style="width:0%"></div></div>
-          <span class="confidence-pct" id="conf-pct">0%</span>
+    <!-- ═══ VIEW 2: INORGANIC IONIC LAB ═══ -->
+    <section class="view" id="view-inorganic">
+      <div class="photo-card" style="min-height:165px;cursor:default;">
+        <img src="assets/inorganic-crystals.jpg" alt="Amethyst and cyan halide mineral crystals" />
+        <div class="scrim"></div>
+        <div class="inner" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;">
+          <div>
+            <span class="pill pill-violet" style="margin-bottom:8px;">EXACT ION DECOMPOSITION + CLASSIFIER</span>
+            <h2 style="font-size:1.75rem;font-weight:700;letter-spacing:-0.03em;">Inorganic Ionic Exchange Predictor</h2>
+            <p style="font-size:0.86rem;color:#c7d4e6;margin-top:4px;max-width:600px;">Supports all 2,173 combinations of 53 × 41 reagents via stoichiometric ion parsing and our 5-fold cross-validated reaction-class ML classifier.</p>
+          </div>
+          <span class="pill pill-emerald mono" id="inorg-banner-acc">CV Acc: —%</span>
         </div>
       </div>
-      <div class="reaction-eq">
-        <span class="eq-r1" id="eq-reactants">R₁ + R₂</span>
-        <span class="eq-arrow">⟶</span>
-        <span class="eq-product" id="eq-product">Product</span>
-      </div>
-      <div class="results-grid">
-        <div class="result-card wide-card card-gold">
-          <div class="card-top-stripe gold-stripe"></div>
-          <div class="rc-icon">🧫</div>
-          <div><div class="rc-key">Product Substrate</div><div class="rc-val gold-val" id="res-product"></div></div>
-        </div>
-        <div class="result-card card-cyan"><div class="card-top-stripe cyan-stripe"></div><div class="rc-icon">🔗</div><div class="rc-key">Optimal Ligand</div><div class="rc-val mono" id="res-ligand"></div></div>
-        <div class="result-card card-purple"><div class="card-top-stripe purple-stripe"></div><div class="rc-icon">🧪</div><div class="rc-key">Solvent</div><div class="rc-val" id="res-solvent"></div></div>
-        <div class="result-card card-teal"><div class="card-top-stripe teal-stripe"></div><div class="rc-icon">🧬</div><div class="rc-key">Reagent</div><div class="rc-val mono" id="res-reagent"></div></div>
-        <div class="result-card" id="card-temp"><div class="card-top-stripe" id="temp-stripe"></div><div class="rc-icon" id="res-temp-icon">🌡️</div><div class="rc-key">Temperature</div><div class="rc-val big" id="res-temp"></div></div>
-        <div class="result-card" id="card-pressure"><div class="card-top-stripe" id="pres-stripe"></div><div class="rc-icon" id="res-pres-icon">🔵</div><div class="rc-key">Pressure</div><div class="rc-val big" id="res-pressure"></div></div>
-        <div class="result-card" id="card-ph"><div class="card-top-stripe" id="ph-stripe"></div><div class="rc-icon" id="res-ph-icon">⚗️</div><div class="rc-key">pH Nature</div><div class="rc-val big" id="res-ph"></div></div>
-        <div class="result-card card-green yield-card"><div class="card-top-stripe green-stripe"></div>
-          <div class="rc-icon">📈</div><div class="rc-key">Predicted Yield</div>
-          <div class="yield-row"><div class="yield-wrap"><span class="yield-num" id="res-yield">0</span><span class="yield-sym">%</span></div><div class="yield-bar-wrap"><div class="yield-bar"><div class="yield-fill" id="yield-fill" style="width:0%"></div></div><div class="yield-range">High Yield · Optimised Conditions</div></div></div>
-        </div>
-      </div>
-      <div style="text-align:center;margin-top:24px">
-        <button class="btn-new" id="btn-new">🔄 New Prediction</button>
-      </div>
-    </div>
-  </div>
-</div>
 
-<!-- ═══ HOW IT WORKS MODAL ═══ -->
-<div class="modal-overlay" id="modal-overlay">
-  <div class="modal-box">
-    <button class="modal-close" id="modal-close">✕</button>
-    <div class="modal-header">
-      <div class="modal-icon">⚗️</div>
-      <h2 class="modal-title">How SynthIQ Works</h2>
-      <p class="modal-sub">ML-powered chemistry prediction in 3 simple steps</p>
-    </div>
-    <div class="steps">
-      <div class="step"><div class="step-num">1</div><div class="step-body"><div class="step-title">Choose Your Chemistry Domain</div><div class="step-desc">Select <strong>Organic</strong> (Suzuki coupling reactions with Pd catalysis) or <strong>Inorganic</strong> (ionic metal-halide exchange reactions). Each domain has its own trained Random Forest model.</div></div></div>
-      <div class="step-connector"></div>
-      <div class="step"><div class="step-num">2</div><div class="step-body"><div class="step-title">Select Your Reactants</div><div class="step-desc">Pick <strong>Reactant 1</strong> and <strong>Reactant 2</strong> from the curated dropdown lists derived directly from real experimental datasets (Organic_dataset.xlsx & inorganic_dataset.xlsx).</div></div></div>
-      <div class="step-connector"></div>
-      <div class="step"><div class="step-num">3</div><div class="step-body"><div class="step-title">Get AI Predictions</div><div class="step-desc">The ML model predicts <strong>8 outputs</strong>: Product Substrate, Ligand, Solvent, Reagent, Temperature (Low/Medium/High), Pressure (Low/Medium/High), pH (Acidic/Neutral/Basic), and Yield %.</div></div></div>
-    </div>
-    <div class="modal-outputs">
-      <div class="modal-output-title">Feature-Engineered Outputs</div>
-      <div class="output-pills">
-        <span class="out-pill cyan">🔗 Ligand</span><span class="out-pill purple">🧪 Solvent</span><span class="out-pill teal">🧬 Reagent</span>
-        <span class="out-pill orange">🌡️ Temp Range</span><span class="out-pill blue">🔬 Pressure</span><span class="out-pill red-ph">⚗️ pH Nature</span>
-        <span class="out-pill green">📈 Yield %</span><span class="out-pill gold">🧫 Substrate</span>
-      </div>
-    </div>
-    <button class="modal-cta" id="modal-start">Start Predicting →</button>
-  </div>
-</div>
+      <div class="inorg-grid">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Select Ionic Reactants</h3>
+              <p class="card-sub">Works on both recorded reactions and unseen ion pairs</p>
+            </div>
+            <button type="button" class="btn-ghost btn-sm" id="inorg-random-btn">Random Pair</button>
+          </div>
 
-<!-- ═══ CHATBOT ═══ -->
-<div class="chatbot-widget" id="chatbot-widget">
-  <div class="chatbot-window" id="chatbot-window">
-    <div class="chatbot-header">
-      <div class="chatbot-avatar">🤖</div>
-      <div><div class="chatbot-name">ChemBot</div><div class="chatbot-status">● Online · Chemistry AI</div></div>
-      <button class="chatbot-close-btn" id="chatbot-close">✕</button>
-    </div>
-    <div class="chatbot-messages" id="chatbot-messages">
-      <div class="chat-msg bot-msg"><div class="msg-bubble">👋 Hi! I'm <strong>ChemBot</strong>. Ask me anything about SynthIQ, chemistry reactions, or how to use this tool!</div></div>
-    </div>
-    <div class="chatbot-input-row">
-      <input id="chatbot-input" class="chatbot-input" placeholder="Ask about chemistry..." type="text"/>
-      <button class="chatbot-send" id="chatbot-send">➤</button>
-    </div>
-  </div>
-  <button class="chatbot-toggle" id="chatbot-toggle">
-    <span class="chatbot-icon">🤖</span>
-    <span class="chatbot-badge" id="chatbot-badge">1</span>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div>
+              <label class="field-lbl" for="inorg-r1">Reactant 1</label>
+              <select id="inorg-r1" class="input"></select>
+            </div>
+            <div>
+              <label class="field-lbl" for="inorg-r2">Reactant 2</label>
+              <select id="inorg-r2" class="input"></select>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:4px;">
+              <button type="button" class="chat-chip" data-pair="AgBr|MgI2">AgBr + MgI₂</button>
+              <button type="button" class="chat-chip" data-pair="CaCO3|HNO3">CaCO₃ + HNO₃</button>
+              <button type="button" class="chat-chip" data-pair="HI|NaOH">HI + NaOH</button>
+              <button type="button" class="chat-chip" data-pair="AgNO3|BaBr2">AgNO₃ + BaBr₂</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="border-color:rgba(167,139,250,0.28);">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Stoichiometric Analysis & Classification</h3>
+              <p class="card-sub" id="inorg-source-note">Balanced chemical product + ionic driving force</p>
+            </div>
+            <span class="pill pill-violet" id="inorg-class-pill">—</span>
+          </div>
+
+          <div class="rxn-eq" id="inorg-eq"></div>
+          <div id="inorg-ions" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;"></div>
+          <div class="param-grid" id="inorg-params"></div>
+
+          <div style="margin-top:16px;padding:13px 15px;border-radius:14px;background:rgba(245,158,11,0.08);border:1px solid rgba(251,191,36,0.28);font-size:0.79rem;color:#fde68a;line-height:1.5;">
+            <strong>Scientific Honesty Audit:</strong> While reaction class classification achieves <span class="mono" id="inorg-audit-acc">—%</span> accuracy, continuous yield/temperature columns in <code>inorganic_dataset.xlsx</code> follow a synthetic uniform distribution (<span class="mono" id="inorg-audit-r2">R² ≈ —</span>). Condition tiles below show empirical records when present and are clearly marked exploratory rather than fabricated ML predictions.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ VIEW 3: MODEL LAB ═══ -->
+    <section class="view" id="view-models">
+      <div class="lab-pair">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Organic Yield Model Leaderboard</h2>
+              <p class="card-sub">5-Fold Cross-Validation across all 5,760 real Suzuki reactions</p>
+            </div>
+            <span class="pill pill-cyan">Out-of-Fold</span>
+          </div>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Model</th><th>CV R²</th><th>MAE</th><th>RMSE</th><th>Tier Acc</th></tr>
+              </thead>
+              <tbody id="org-lb-body"></tbody>
+            </table>
+          </div>
+          <div style="margin-top:16px;">
+            <div class="field-lbl">Optimal Stacked Ensemble Weights</div>
+            <div id="ens-weights" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Predicted vs. Actual Yield (CV)</h2>
+              <p class="card-sub">240 out-of-fold validation samples vs ideal y = x line</p>
+            </div>
+            <span class="pill pill-emerald mono" id="scatter-r2">R² —</span>
+          </div>
+          <div class="scatter-wrap" id="scatter-container"></div>
+        </div>
+      </div>
+
+      <div class="lab-pair">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Permutation Feature Importance</h3>
+              <p class="card-sub">R² drop when permuting each chemical feature group (LightGBM)</p>
+            </div>
+          </div>
+          <div id="feat-imp-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Mean Yield by Ligand</h3>
+              <p class="card-sub">Empirical average HPLC UV yield across all substrates &amp; bases</p>
+            </div>
+          </div>
+          <div id="ligand-bars" style="display:flex;flex-direction:column;gap:9px;"></div>
+        </div>
+      </div>
+
+      <div class="lab-pair">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Inorganic Classifier Leaderboard</h3>
+              <p class="card-sub">5-Fold Stratified CV across 564 ionic exchange reactions</p>
+            </div>
+            <span class="pill pill-violet">Ion Features</span>
+          </div>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Classifier</th><th>CV Accuracy</th><th>Macro-F1</th></tr></thead>
+              <tbody id="inorg-lb-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Inorganic Confusion Matrix</h3>
+              <p class="card-sub">Out-of-fold predictions vs true reaction mechanism class</p>
+            </div>
+          </div>
+          <div id="cm-container"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ VIEW 4: DATASET EXPLORER ═══ -->
+    <section class="view" id="view-explorer">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Experimental Dataset Explorer</h2>
+            <p class="card-sub">Search, filter, and audit all 5,760 Organic Suzuki reactions &amp; ML predictions</p>
+          </div>
+          <button type="button" class="btn-primary btn-sm" id="exp-export-btn">Export Filtered CSV</button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr auto;gap:10px;margin-bottom:16px;align-items:end;" class="explorer-filters">
+          <div>
+            <label class="field-lbl" for="exp-search">Search</label>
+            <input id="exp-search" class="input" placeholder="e.g. XPhos, 6-Bromo, MeCN..." />
+          </div>
+          <div>
+            <label class="field-lbl" for="exp-r1">Reactant 1</label>
+            <select id="exp-r1" class="input"></select>
+          </div>
+          <div>
+            <label class="field-lbl" for="exp-lig">Ligand</label>
+            <select id="exp-lig" class="input"></select>
+          </div>
+          <div>
+            <label class="field-lbl" for="exp-min-y">Min Actual Yield %</label>
+            <input id="exp-min-y" class="input mono" type="number" min="0" max="100" value="0" />
+          </div>
+          <div style="padding-bottom:2px;">
+            <span class="pill pill-muted mono" id="exp-count">— rows</span>
+          </div>
+        </div>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Reactant 1</th>
+                <th>Partner</th>
+                <th>Ligand</th>
+                <th>Base</th>
+                <th>Solvent</th>
+                <th>Temp</th>
+                <th>ML Pred</th>
+                <th>Actual</th>
+              </tr>
+            </thead>
+            <tbody id="exp-body"></tbody>
+          </table>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;flex-wrap:wrap;gap:10px;">
+          <span class="mono" style="font-size:0.78rem;color:var(--text-muted);" id="exp-page-info">Page 1</span>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn-ghost btn-sm" id="exp-prev">← Prev</button>
+            <button type="button" class="btn-ghost btn-sm" id="exp-next">Next →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-grid">
+        <div>
+          <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px;">
+            <span class="brand-word" style="color:var(--text);">Synth<span>IQ</span></span>
+            <span class="brand-tag">REAL ML</span>
+          </div>
+          <p style="line-height:1.65;max-width:410px;">
+            Computational reaction optimization powered by reproducible Python scikit-learn &amp; LightGBM ensembles (<code>ml/train_models.py</code>), exported for instant zero-latency browser inference.
+          </p>
+        </div>
+        <div>
+          <div class="t-lbl" style="margin-bottom:10px;">Training Artifacts</div>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:6px;">
+            <li><code>ml/train_models.py</code></li>
+            <li><code>ml/artifacts/organic_yield_ensemble.joblib</code></li>
+            <li><code>ml/artifacts/inorganic_classifier.joblib</code></li>
+            <li><code>ml/artifacts/training_report.json</code></li>
+          </ul>
+        </div>
+        <div>
+          <div class="t-lbl" style="margin-bottom:10px;">Views</div>
+          <div style="display:flex;flex-direction:column;gap:7px;align-items:flex-start;">
+            <button type="button" class="chat-chip" data-tab="studio">Organic Studio</button>
+            <button type="button" class="chat-chip" data-tab="inorganic">Inorganic Lab</button>
+            <button type="button" class="chat-chip" data-tab="models">Model Lab</button>
+            <button type="button" class="chat-chip" data-tab="explorer">Dataset Explorer</button>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:28px;padding-top:18px;border-top:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:0.74rem;">
+        <span>SynthIQ · Real Experimental Reaction Optimization</span>
+        <span class="mono">6,324 Total Reactions · 5-Fold Cross-Validated</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Floating ChemBot -->
+  <button type="button" class="fab" id="fab-chat" aria-label="Open ChemBot">
+    <span class="fab-orb">✦</span>
+    <span>Ask ChemBot</span>
   </button>
-</div>
 
-<script src="js/data.js"></script>
-<script src="js/app.js"></script>
+  <div class="drawer-bg" id="drawer-bg">
+    <div class="drawer" id="drawer">
+      <div class="drawer-head">
+        <div>
+          <div style="font-weight:700;font-size:0.98rem;">ChemBot · Model-Aware AI</div>
+          <div style="font-size:0.72rem;color:#6ee7b7;">● Grounded in trained 5-fold CV results</div>
+        </div>
+        <button type="button" class="btn-ghost btn-sm" id="btn-close-chat" style="height:32px;padding:0 11px;">✕</button>
+      </div>
+      <div class="chat-msgs" id="chat-msgs"></div>
+      <div class="chat-chips" id="chat-chips"></div>
+      <form class="chat-form" id="chat-form">
+        <input id="chat-input" class="input" placeholder="Ask about optimal ligands, R², or chemistry..." style="border-radius:999px;" />
+        <button type="submit" class="btn-primary" style="width:42px;height:42px;padding:0;border-radius:50%;">➤</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Optional Researcher Profile Modal -->
+  <div class="modal-bg" id="profile-modal">
+    <div class="modal-card">
+      <button type="button" class="btn-ghost btn-sm" id="profile-close" style="position:absolute;top:16px;right:16px;height:32px;padding:0 11px;">✕</button>
+      <h2 style="font-size:1.35rem;font-weight:700;margin-bottom:6px;">Researcher Session</h2>
+      <p style="font-size:0.83rem;color:var(--text-sec);margin-bottom:18px;">Optional workspace personalization stored locally in your browser.</p>
+      <form id="profile-form" style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <label class="field-lbl" for="pf-name">Full Name</label>
+          <input id="pf-name" class="input" placeholder="Dr. Jane Doe" />
+        </div>
+        <div>
+          <label class="field-lbl" for="pf-inst">Institution / Lab</label>
+          <input id="pf-inst" class="input" placeholder="Department of Chemistry" />
+        </div>
+        <div>
+          <label class="field-lbl" for="pf-role">Primary Role</label>
+          <select id="pf-role" class="input">
+            <option>Research Scholar (PhD / Postdoc)</option>
+            <option>Undergraduate / Postgraduate Student</option>
+            <option>Principal Investigator (PI)</option>
+            <option>Process / Medicinal Chemist</option>
+            <option>Enthusiast</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary" style="margin-top:6px;">Save Session Profile</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="js/model-data.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
