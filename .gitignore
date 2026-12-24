@@ -1,0 +1,5 @@
+# Large local model binaries (reproducible via: python -u ml/train_models.py)
+ml/artifacts/*.joblib
+__pycache__/
+*.pyc
+.DS_Store
